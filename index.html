@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- 禁止iOS/Safari等移动端浏览器将电话号码自动识别为蓝色超链接 -->
+<meta name="format-detection" content="telephone=no">
+<title>广东省食品从业人员健康证明 - 1:1 还原版</title>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    font-family: "SimSun", "STSong", "Songti SC", serif;
+    background-color: #eceff2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px 12px 40px;
+    color: #000000;
+  }
+
+  /* 顶部操作栏 */
+  .toolbar {
+    width: 100%;
+    max-width: 760px;
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 14px 18px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+    margin-bottom: 20px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  .toolbar-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    align-items: center;
+  }
+  .toolbar-row + .toolbar-row {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #f0f0f0;
+    justify-content: space-between;
+  }
+  .field-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .field-box label {
+    font-weight: 600;
+    color: #333333;
+    white-space: nowrap;
+  }
+  .field-box input[type="text"],
+  .field-box input[type="date"],
+  .field-box select {
+    padding: 6px 9px;
+    border: 1px solid #d9d9d9;
+    border-radius: 5px;
+    font-size: 13px;
+    color: #000000;
+    background: #ffffff;
+    outline: none;
+  }
+  .field-box input:focus,
+  .field-box select:focus {
+    border-color: #1677ff;
+  }
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  button, .upload-btn {
+    padding: 7px 14px;
+    border-radius: 5px;
+    border: none;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.2s ease;
+  }
+  .btn-photo {
+    background-color: #e6f4ff;
+    color: #0958d9;
+    border: 1px solid #91caff;
+  }
+  .btn-photo:hover {
+    background-color: #bae0ff;
+  }
+  .btn-save {
+    background-color: #1677ff;
+    color: #ffffff;
+  }
+  .btn-save:hover {
+    background-color: #0958d9;
+  }
+  .btn-print {
+    background-color: #f5f5f5;
+    color: #333333;
+    border: 1px solid #d9d9d9;
+  }
+  .btn-print:hover {
+    background-color: #e8e8e8;
+  }
+  #photoInput {
+    display: none;
+  }
+
+  /* 1:1 证件主画布 */
+  .cert-sheet {
+    width: 640px;
+    height: 900px;
+    background-color: #ffffff;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    position: relative;
+    user-select: none;
+  }
+
+  /* 卡片通用外框 */
+  .card-box {
+    width: 100%;
+    height: 416px;
+    border: 2.2px solid #000000;
+    border-radius: 18px;
+    position: relative;
+    overflow: hidden;
+    background-color: #ffffff;
+  }
+
+  /* 斜向淡灰防伪水印层 */
+  .watermark-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* 上半部分：信息卡 */
+  .card-top-content {
+    position: relative;
+    z-index: 2;
+    padding: 26px 26px 20px 26px;
+    height: 100%;
+  }
+  .card-title {
+    text-align: center;
+    font-size: 27px;
+    font-weight: 500;
+    color: #000000;
+    letter-spacing: 1px;
+    margin-bottom: 18px;
+    font-family: "SimSun", "STSong", "Songti SC", serif;
+  }
+  .top-main-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .info-left {
+    flex: 1;
+    padding-right: 14px;
+    font-size: 18.5px;
+    line-height: 1.52;
+    color: #000000;
+    font-family: "SimSun", "STSong", "Songti SC", serif;
+    position: relative;
+  }
+  .info-line {
+    margin-bottom: 10px;
+    white-space: nowrap;
+    color: #000000;
+  }
+  .name-gender-line {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    color: #000000;
+  }
+  .name-part {
+    width: 215px;
+    white-space: nowrap;
+  }
+  .gender-part {
+    white-space: nowrap;
+  }
+  .sub-note-line {
+    font-size: 18px;
+    margin-top: -6px;
+    margin-bottom: 12px;
+    color: #000000;
+  }
+  .stamp-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 44px;
+    margin-bottom: 10px;
+    color: #000000;
+  }
+
+  /* 1:1 还原体检单位公章画布 */
+  .official-stamp-canvas {
+    position: absolute;
+    left: 118px;
+    top: -64px;
+    width: 158px;
+    height: 172px;
+    pointer-events: none;
+    z-index: 4;
+    mix-blend-mode: multiply;
+  }
+
+  /* 右侧证件照 */
+  .photo-frame {
+    width: 126px;
+    height: 174px;
+    border: 1px solid #b5b5b5;
+    background-color: #2684d8;
+    overflow: hidden;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 3;
+    cursor: pointer;
+  }
+  .photo-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* 下半部分：封面卡 */
+  .card-bottom-content {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-top: 12px;
+  }
+  .cover-title-1 {
+    font-size: 33px;
+    font-weight: 500;
+    color: #000000;
+    letter-spacing: 2px;
+    line-height: 1.42;
+    text-align: center;
+    font-family: "SimSun", "STSong", "Songti SC", serif;
+  }
+  .cover-title-2 {
+    font-size: 33px;
+    font-weight: 500;
+    color: #000000;
+    letter-spacing: 3px;
+    line-height: 1.42;
+    text-align: center;
+    margin-top: 4px;
+    font-family: "SimSun", "STSong", "Songti SC", serif;
+  }
+
+  /* 强制查询电话标签与号码全部纯黑显示，防止系统自动转蓝 */
+  .hotline-text,
+  .hotline-text a,
+  .hotline-num {
+    position: absolute;
+    right: 28px;
+    bottom: 22px;
+    font-size: 18px;
+    font-weight: 400;
+    color: #000000 !important;
+    -webkit-text-fill-color: #000000 !important;
+    text-decoration: none !important;
+    letter-spacing: 0.3px;
+    font-family: "SimSun", "STSong", "Songti SC", "Times New Roman", serif;
+    z-index: 5;
+  }
+  .hotline-num {
+    position: static;
+  }
+
+  .preview-stage {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    overflow-x: auto;
+  }
+
+  @media print {
+    body {
+      background: #ffffff;
+      padding: 0;
+    }
+    .toolbar {
+      display: none;
+    }
+    .cert-sheet {
+      box-shadow: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- 编辑与操作控制面板 -->
+  <div class="toolbar">
+    <div class="toolbar-row">
+      <div class="field-box">
+        <label for="inputName">姓名：</label>
+        <input type="text" id="inputName" value="杨建军" style="width: 120px;" oninput="syncCard()">
+      </div>
+      <div class="field-box">
+        <label for="inputGender">性别：</label>
+        <select id="inputGender" onchange="syncCard()">
+          <option value="男" selected>男</option>
+          <option value="女">女</option>
+        </select>
+      </div>
+      <div class="field-box">
+        <label for="inputIdCard">身份证号码：</label>
+        <input type="text" id="inputIdCard" value="433124********0016" maxlength="18" style="width: 175px;" oninput="syncCard()">
+      </div>
+      <div class="field-box">
+        <label for="inputExamDate">体检日期：</label>
+        <input type="date" id="inputExamDate" value="2026-11-24" onchange="syncCard()">
+      </div>
+    </div>
+
+    <div class="toolbar-row">
+      <div class="btn-group">
+        <label for="photoInput" class="upload-btn btn-photo">替换照片</label>
+        <input type="file" id="photoInput" accept="image/*" onchange="handlePhotoUpload(event)">
+        <button type="button" class="btn-print" onclick="resetDefaultPhoto()">恢复默认照片</button>
+      </div>
+      <div class="btn-group">
+        <button type="button" class="btn-save" id="btnSavePng" onclick="saveCertificatePng()">保存图片 (PNG)</button>
+        <button type="button" class="btn-print" onclick="window.print()">打印</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1:1 证件预览与导出区域 -->
+  <div class="preview-stage">
+    <div class="cert-sheet" id="certSheet">
+
+      <!-- 上卡：个人健康证明信息面 -->
+      <div class="card-box">
+        <canvas class="watermark-canvas" id="topWatermarkCanvas" width="1184" height="832"></canvas>
+
+        <div class="card-top-content">
+          <div class="card-title">广东省食品从业人员健康证明</div>
+
+          <div class="top-main-row">
+            <div class="info-left">
+              <div class="name-gender-line">
+                <div class="name-part">姓名：<span id="viewName">杨建军</span></div>
+                <div class="gender-part">性别：<span id="viewGender">男</span></div>
+              </div>
+
+              <div class="info-line">身份证号码：<span id="viewIdCard">433124********0016</span></div>
+              <div class="sub-note-line">(或其他有效证明)</div>
+
+              <div class="stamp-row">
+                <span>体检单位公章：</span>
+                <canvas class="official-stamp-canvas" id="officialStampCanvas" width="474" height="516"></canvas>
+              </div>
+
+              <div class="info-line">单位名称：深圳市龙岗区第五人民医院</div>
+              <div class="info-line" id="viewExamDateLine">体检日期：2026年11月24日(有效期壹年)</div>
+            </div>
+
+            <div class="photo-frame" title="点击替换照片" onclick="document.getElementById('photoInput').click()">
+              <img id="portraitImg" alt="从业人员照片">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 下卡：封面面 -->
+      <div class="card-box">
+        <canvas class="watermark-canvas" id="bottomWatermarkCanvas" width="1184" height="832"></canvas>
+
+        <div class="card-bottom-content">
+          <div class="cover-title-1">广东省食品从业人员</div>
+          <div class="cover-title-2">健康证明</div>
+          <div class="hotline-text">查询电话：<span class="hotline-num">0755&#8209;84685594</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+  // 1:1 精确绘制“深圳市龙岗区第五人民医院 体检专用章”红色公章
+  function drawHospitalOfficialStamp() {
+    const canvas = document.getElementById('officialStampCanvas');
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    const cx = w / 2;
+    const cy = h / 2;
+
+    ctx.clearRect(0, 0, w, h);
+
+    const stampRed = 'rgba(204, 34, 34, 0.88)';
+    const lightStampRed = 'rgba(204, 34, 34, 0.65)';
+
+    const rx = 212;
+    const ry = 232;
+    ctx.save();
+    ctx.strokeStyle = stampRed;
+    ctx.lineWidth = 8.5;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    const titleChars = '深圳市龙岗区第五人民医院'.split('');
+    const textRx = 166;
+    const textRy = 184;
+    const startDeg = 152;
+    const endDeg = 388;
+    const stepDeg = (endDeg - startDeg) / (titleChars.length - 1);
+
+    ctx.save();
+    ctx.fillStyle = stampRed;
+    ctx.font = 'bold 34px "SimSun", "STSong", "Songti SC", serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    titleChars.forEach((ch, idx) => {
+      const deg = startDeg + idx * stepDeg;
+      const rad = (deg * Math.PI) / 180;
+      const x = cx + textRx * Math.cos(rad);
+      const y = cy + textRy * Math.sin(rad);
+
+      const nx = Math.cos(rad) / textRx;
+      const ny = Math.sin(rad) / textRy;
+      const rotAngle = Math.atan2(ny, nx) + Math.PI / 2;
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rotAngle);
+      ctx.scale(0.92, 1.15);
+      ctx.fillText(ch, 0, 0);
+      ctx.restore();
+    });
+    ctx.restore();
+
+    ctx.save();
+    ctx.fillStyle = lightStampRed;
+    const starOuterR = 54;
+    const starInnerR = 21;
+    const starCenterY = cy - 4;
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = (i % 2 === 0) ? starOuterR : starInnerR;
+      const angle = ((i * 36 - 90) * Math.PI) / 180;
+      const sx = cx + r * Math.cos(angle);
+      const sy = starCenterY + r * Math.sin(angle);
+      if (i === 0) ctx.moveTo(sx, sy);
+      else ctx.lineTo(sx, sy);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    const subChars = '体检专用章'.split('');
+    const subRx = 148;
+    const subRy = 136;
+    const subStartDeg = 126;
+    const subEndDeg = 54;
+    const subStepDeg = (subEndDeg - subStartDeg) / (subChars.length - 1);
+
+    ctx.save();
+    ctx.fillStyle = stampRed;
+    ctx.font = 'bold 31px "SimSun", "STSong", "Songti SC", serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    subChars.forEach((ch, idx) => {
+      const deg = subStartDeg + idx * subStepDeg;
+      const rad = (deg * Math.PI) / 180;
+      const x = cx + subRx * Math.cos(rad);
+      const y = (cy + 14) + subRy * Math.sin(rad);
+      const tilt = ((90 - deg) * 0.45 * Math.PI) / 180;
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(tilt);
+      ctx.scale(0.88, 1.12);
+      ctx.fillText(ch, 0, 0);
+      ctx.restore();
+    });
+    ctx.restore();
+
+    const codeChars = '4403070948102'.split('');
+    const codeRx = 165;
+    const codeRy = 192;
+    const codeStartDeg = 116;
+    const codeEndDeg = 64;
+    const codeStep = (codeEndDeg - codeStartDeg) / (codeChars.length - 1);
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(204, 34, 34, 0.78)';
+    ctx.font = 'bold 14px "SimSun", "Times New Roman", serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    codeChars.forEach((ch, idx) => {
+      const deg = codeStartDeg + idx * codeStep;
+      const rad = (deg * Math.PI) / 180;
+      const x = cx + codeRx * Math.cos(rad);
+      const y = cy + codeRy * Math.sin(rad);
+      const tilt = ((90 - deg) * 0.65 * Math.PI) / 180;
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(tilt);
+      ctx.fillText(ch, 0, 0);
+      ctx.restore();
+    });
+    ctx.restore();
+
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const data = imgData.data;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] > 20) {
+        const noise = (Math.random() - 0.5) * 45;
+        data[i + 3] = Math.max(0, Math.min(255, data[i + 3] + noise));
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+  }
+
+  function createDefaultPortraitDataUrl() {
+    const svg = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="252" height="348" viewBox="0 0 252 348">
+        <rect width="252" height="348" fill="#2986dc"/>
+        <ellipse cx="126" cy="138" rx="48" ry="62" fill="#f1c29b"/>
+        <path d="M 78,128 C 78,74 174,74 174,128 C 172,102 152,92 126,92 C 100,92 80,102 78,128 Z" fill="#1e1e1e"/>
+        <ellipse cx="107" cy="136" rx="6" ry="4" fill="#222"/>
+        <ellipse cx="145" cy="136" rx="6" ry="4" fill="#222"/>
+        <path d="M 126,136 L 122,158 L 130,158" fill="none" stroke="#c78d65" stroke-width="3" stroke-linecap="round"/>
+        <path d="M 112,175 Q 126,182 140,175" fill="none" stroke="#9e5a42" stroke-width="3" stroke-linecap="round"/>
+        <path d="M 106,192 L 106,216 L 146,216 L 146,192 Z" fill="#e5b38a"/>
+        <path d="M 38,348 C 44,255 82,216 126,216 C 170,216 208,255 214,348 Z" fill="#23272d"/>
+        <polygon points="108,216 126,248 144,216" fill="#ffffff"/>
+        <text x="126" y="326" font-family="sans-serif" font-size="14" fill="#d8ecff" text-anchor="middle">点击可替换照片</text>
+      </svg>
+    `.trim();
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  function drawExactWatermark(canvasId) {
+    const canvas = document.getElementById(canvasId);
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.save();
+
+    ctx.translate(w / 2, h / 2);
+    ctx.rotate((-41 * Math.PI) / 180);
+    ctx.font = '32px "SimSun", "STSong", "Songti SC", serif';
+    ctx.fillStyle = 'rgba(176, 182, 188, 0.24)';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    const text = '深圳市龙岗区第五人民医院';
+    const colStep = 470;
+    const rowStep = 235;
+
+    for (let row = -5; row <= 5; row++) {
+      for (let col = -4; col <= 4; col++) {
+        const offsetX = (row % 2 !== 0) ? colStep * 0.5 : 0;
+        const x = col * colStep + offsetX;
+        const y = row * rowStep;
+        ctx.fillText(text, x, y);
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function formatIdCardValue(raw) {
+    const trimmed = raw.trim().toUpperCase();
+    if (!trimmed) return '';
+    if (trimmed.includes('*')) return trimmed;
+    if (trimmed.length === 18) {
+      return trimmed.slice(0, 6) + '********' + trimmed.slice(14);
+    }
+    return trimmed;
+  }
+
+  function formatExamDateLine(dateStr) {
+    const clean = (dateStr || '2026-11-24').split('-');
+    if (clean.length === 3) {
+      const y = clean[0];
+      const m = String(parseInt(clean[1], 10));
+      const d = String(parseInt(clean[2], 10));
+      return `体检日期：${y}年${m}月${d}日(有效期壹年)`;
+    }
+    return `体检日期：${dateStr}(有效期壹年)`;
+  }
+
+  function syncCard() {
+    const name = document.getElementById('inputName').value;
+    const gender = document.getElementById('inputGender').value;
+    const idCardRaw = document.getElementById('inputIdCard').value;
+    const examDate = document.getElementById('inputExamDate').value;
+
+    document.getElementById('viewName').textContent = name;
+    document.getElementById('viewGender').textContent = gender;
+    document.getElementById('viewIdCard').textContent = formatIdCardValue(idCardRaw);
+    document.getElementById('viewExamDateLine').textContent = formatExamDateLine(examDate);
+  }
+
+  function handlePhotoUpload(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      document.getElementById('portraitImg').src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+    event.target.value = '';
+  }
+
+  function resetDefaultPhoto() {
+    document.getElementById('portraitImg').src = createDefaultPortraitDataUrl();
+  }
+
+  function saveCertificatePng() {
+    const btn = document.getElementById('btnSavePng');
+    const oldLabel = btn.textContent;
+    btn.textContent = '正在导出...';
+    btn.disabled = true;
+
+    const target = document.getElementById('certSheet');
+    const name = (document.getElementById('inputName').value || '健康证明').trim();
+
+    html2canvas(target, {
+      scale: 2,
+      useCORS: true,
+      allowTaint: true,
+      backgroundColor: '#ffffff'
+    }).then(canvas => {
+      const link = document.createElement('a');
+      link.download = `广东省食品从业人员健康证明_${name}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      btn.textContent = oldLabel;
+      btn.disabled = false;
+    }).catch(() => {
+      alert('导出图片失败，请尝试使用浏览器打印或截图保存。');
+      btn.textContent = oldLabel;
+      btn.disabled = false;
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    drawExactWatermark('topWatermarkCanvas');
+    drawExactWatermark('bottomWatermarkCanvas');
+    drawHospitalOfficialStamp();
+    resetDefaultPhoto();
+    syncCard();
+  });
+</script>
+</body>
+</html>
