@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>河北省食品药品从业人员健康合格证明</title>
+  <!-- 截图库（带备用兜底） -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei", "SimHei", sans-serif;
+      background-color: #eef1f5;
+      color: #222;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 10px 44px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1.page-title {
+      font-size: 16px;
+      color: #333;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    /* 外层自适应缩放容器：确保手机端整张卡片完整显示 */
+    .preview-stage {
+      width: 100%;
+      max-width: 700px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .scale-box {
+      width: 700px;
+      height: 500px;
+      transform-origin: top center;
+      flex-shrink: 0;
+    }
+
+    /* 1:1 比例证件卡片主体（标准尺寸 700 x 500） */
+    .card-canvas {
+      position: relative;
+      width: 700px;
+      height: 500px;
+      background: #fdfdfd;
+      border-radius: 26px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      overflow: hidden;
+      user-select: none;
+      background-image: linear-gradient(180deg, #ffffff 0%, #f9f9fb 100%);
+    }
+
+    .outer-frame {
+      position: absolute;
+      top: 30px;
+      left: 0;
+      right: 0;
+      bottom: 30px;
+      border-top: 1px solid #ececec;
+      border-bottom: 1px solid #ececec;
+    }
+
+    .side-line-left {
+      position: absolute;
+      top: 30px;
+      bottom: 30px;
+      left: 62px;
+      width: 1px;
+      background-color: #e6e6e6;
+    }
+
+    .side-line-right {
+      position: absolute;
+      top: 30px;
+      bottom: 30px;
+      right: 62px;
+      width: 1px;
+      background-color: #e6e6e6;
+    }
+
+    .side-text {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      font-family: "KaiTi", "STKaiti", "楷体", serif;
+      font-size: 20px;
+      letter-spacing: 10px;
+      color: #222;
+      font-weight: 500;
+    }
+
+    .side-text.left {
+      left: 19px;
+    }
+
+    .side-text.right {
+      right: 19px;
+    }
+
+    .center-area {
+      position: absolute;
+      top: 30px;
+      bottom: 30px;
+      left: 62px;
+      right: 62px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-section {
+      position: relative;
+      height: 185px;
+      width: 100%;
+      border-bottom: 1px solid #e2e2e2;
+      padding: 18px 24px 10px;
+    }
+
+    .slogan-1 {
+      font-family: "STXingkai", "Xingkai SC", "KaiTi", "华文行楷", "楷体", serif;
+      font-size: 32px;
+      font-weight: bold;
+      color: #a82424;
+      letter-spacing: 4px;
+      margin-left: 72px;
+      margin-top: 4px;
+    }
+
+    .slogan-2 {
+      font-family: "STXingkai", "Xingkai SC", "KaiTi", "华文行楷", "楷体", serif;
+      font-size: 32px;
+      font-weight: bold;
+      color: #a82424;
+      letter-spacing: 4px;
+      margin-left: 235px;
+      margin-top: 12px;
+    }
+
+    .top-tear-hint {
+      text-align: center;
+      font-family: "KaiTi", "STKaiti", "楷体", serif;
+      font-size: 21px;
+      letter-spacing: 9px;
+      color: #222;
+      margin-top: 18px;
+      padding-left: 9px;
+    }
+
+    .bottom-section {
+      position: relative;
+      flex: 1;
+      padding: 14px 20px 14px 22px;
+    }
+
+    .cert-title {
+      font-family: "SimHei", "Heiti SC", "Microsoft YaHei", sans-serif;
+      font-size: 23.5px;
+      font-weight: 700;
+      color: #2c2c2c;
+      letter-spacing: 1.5px;
+      text-align: center;
+      margin-bottom: 14px;
+      transform: scaleY(1.06);
+    }
+
+    .info-list {
+      font-family: "SimHei", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 18.5px;
+      line-height: 36px;
+      color: #181818;
+      font-weight: 500;
+      position: relative;
+      z-index: 2;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+
+    .label-spaced {
+      display: inline-block;
+      width: 48px;
+      text-align: justify;
+      text-align-last: justify;
+    }
+
+    .gender-block {
+      margin-left: 22px;
+    }
+
+    /* 右侧证件照容器 */
+    .photo-box {
+      position: absolute;
+      right: 112px;
+      top: 52px;
+      width: 118px;
+      height: 152px;
+      border-radius: 10px;
+      overflow: hidden;
+      background-color: #d8dce3;
+      z-index: 3;
+      box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.1);
+    }
+
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform-origin: center center;
+    }
+
+    /* 最右侧二维码容器 */
+    .qr-box {
+      position: absolute;
+      right: 14px;
+      top: 84px;
+      width: 84px;
+      height: 84px;
+      background: #ffffff;
+      padding: 2px;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-box img,
+    .qr-box canvas {
+      width: 80px;
+      height: 80px;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    /* 红色公章叠加层 */
+    .stamp-overlay {
+      position: absolute;
+      left: 226px;
+      top: 105px;
+      width: 136px;
+      height: 136px;
+      z-index: 5;
+      pointer-events: none;
+      mix-blend-mode: multiply;
+      opacity: 0.88;
+      transform: rotate(-14deg);
+    }
+
+    /* 控制台表单区域 */
+    .control-panel {
+      width: 100%;
+      max-width: 700px;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #eee;
+      color: #1f2937;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      color: #4b5563;
+      font-weight: 500;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #111827;
+      background: #fff;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #2563eb;
+    }
+
+    .btn {
+      height: 38px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #d1d5db;
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      color: #fff;
+      font-size: 15px;
+      height: 44px;
+      width: 100%;
+      margin-top: 14px;
+    }
+
+    /* 手机端100%兼容的文件上传按钮（覆盖透明input） */
+    .upload-wrapper {
+      position: relative;
+      flex: 1;
+      height: 38px;
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: #2563eb;
+      font-weight: 500;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .upload-wrapper input[type="file"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      font-size: 100px;
+    }
+
+    .avatar-adjust-box {
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .avatar-adjust-box {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      color: #4b5563;
+    }
+
+    input[type="range"] {
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+  <h1 class="page-title">健康合格证明生成（1:1 比例）</h1>
+
+  <!-- 自适应等比缩放舞台 -->
+  <div class="preview-stage" id="previewStage">
+    <div class="scale-box" id="scaleBox">
+      <div class="card-canvas" id="cardCanvas">
+        <div class="outer-frame"></div>
+        <div class="side-line-left"></div>
+        <div class="side-line-right"></div>
+
+        <div class="side-text left">沿刻痕处向后掰开</div>
+        <div class="side-text right">沿刻痕处向后掰开</div>
+
+        <div class="center-area">
+          <div class="top-section">
+            <div class="slogan-1">关注民生健康</div>
+            <div class="slogan-2">共筑和谐社会</div>
+            <div class="top-tear-hint">沿刻痕处向后掰开</div>
+          </div>
+
+          <div class="bottom-section">
+            <div class="cert-title" id="viewTitle">河北省食品药品从业人员健康合格证明</div>
+
+            <div class="info-list">
+              <div class="info-row">
+                <span><span class="label-spaced">姓名</span>：<span id="viewName">陈少辉</span></span>
+                <span class="gender-block"><span class="label-spaced">性别</span>：<span id="viewGender">男</span></span>
+              </div>
+              <div class="info-row">
+                <span>从业类别：<span id="viewCategory">食品</span></span>
+              </div>
+              <div class="info-row">
+                <span><span class="label-spaced">编号</span>：<span id="viewCode">396485136616</span></span>
+              </div>
+              <div class="info-row">
+                <span>有效期限：<span id="viewExpiry">2027-12-11</span></span>
+              </div>
+              <div class="info-row">
+                <span>体检单位：<span id="viewOrg">保定市疾病预防控制中心</span></span>
+              </div>
+            </div>
+
+            <!-- 证件照 -->
+            <div class="photo-box">
+              <img id="viewPhoto" src="" alt="证件照" />
+            </div>
+
+            <!-- 二维码（原生Canvas/Img渲染） -->
+            <div class="qr-box">
+              <img id="qrImage" src="" alt="二维码" />
+            </div>
+
+            <!-- 红色公章 -->
+            <div class="stamp-overlay" id="stampContainer"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 控制台表单 -->
+  <div class="control-panel">
+    <div class="panel-title">信息编辑与实时生成</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>姓名</label>
+        <input type="text" id="inputName" value="陈少辉" placeholder="请输入姓名" />
+      </div>
+
+      <div class="form-group">
+        <label>性别</label>
+        <select id="inputGender">
+          <option value="男" selected>男</option>
+          <option value="女">女</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>编号（12位随机数字）</label>
+        <div class="input-row">
+          <input type="text" id="inputCode" maxlength="12" placeholder="12位编号" />
+          <button type="button" class="btn btn-secondary" id="btnRandomCode">随机生成</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>制作日期（有效期限自动 +1 年）</label>
+        <input type="date" id="inputIssueDate" />
+      </div>
+
+      <div class="form-group">
+        <label>从业类别</label>
+        <input type="text" id="inputCategory" value="食品" placeholder="例如：食品 / 药品 / 公共场所" />
+      </div>
+
+      <div class="form-group">
+        <label>替换头像照片</label>
+        <div class="input-row">
+          <div class="upload-wrapper">
+            <span id="uploadText">点击选择手机相册/图片</span>
+            <input type="file" id="inputPhoto" accept="image/*" />
+          </div>
+          <button type="button" class="btn btn-secondary" id="btnResetPhoto">恢复默认</button>
+        </div>
+      </div>
+
+      <div class="form-group full-width">
+        <label>头像位置与大小微调</label>
+        <div class="avatar-adjust-box">
+          <div class="slider-item">
+            <span>缩放：<strong id="scaleVal">1.00x</strong></span>
+            <input type="range" id="rangeScale" min="0.8" max="1.8" step="0.02" value="1" />
+          </div>
+          <div class="slider-item">
+            <span>左右：<strong id="posXVal">0px</strong></span>
+            <input type="range" id="rangeX" min="-40" max="40" step="1" value="0" />
+          </div>
+          <div class="slider-item">
+            <span>上下：<strong id="posYVal">0px</strong></span>
+            <input type="range" id="rangeY" min="-40" max="40" step="1" value="0" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>体检单位</label>
+        <input type="text" id="inputOrg" value="保定市疾病预防控制中心" />
+      </div>
+
+      <div class="form-group">
+        <label>公章单位名称</label>
+        <input type="text" id="inputStampText" value="白沟新城航天医院" />
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-primary" id="btnDownload">保存高清卡片图片 (PNG)</button>
+  </div>
+
+  <script>
+    /* =========================================================
+       一、内置零依赖轻量级 QR Code 生成器（支持UTF-8中文，100%离线可用）
+       ========================================================= */
+    const MiniQR = (function () {
+      // 标准 QR 编码库（Version 1-10, Byte模式, Level L）
+      function QR8bitByte(data) {
+        this.mode = 4;
+        this.data = data;
+        this.parsedData = [];
+        for (let i = 0, l = this.data.length; i < l; i++) {
+          const byteArray = [];
+          const code = this.data.charCodeAt(i);
+          if (code > 0x10000) {
+            byteArray[0] = 0xF0 | ((code & 0x1C0000) >>> 18);
+            byteArray[1] = 0x80 | ((code & 0x3F000) >>> 12);
+            byteArray[2] = 0x80 | ((code & 0xFC0) >>> 6);
+            byteArray[3] = 0x80 | (code & 0x3F);
+          } else if (code > 0x800) {
+            byteArray[0] = 0xE0 | ((code & 0xF000) >>> 12);
+            byteArray[1] = 0x80 | ((code & 0xFC0) >>> 6);
+            byteArray[2] = 0x80 | (code & 0x3F);
+          } else if (code > 0x80) {
+            byteArray[0] = 0xC0 | ((code & 0x7C0) >>> 6);
+            byteArray[1] = 0x80 | (code & 0x3F);
+          } else {
+            byteArray[0] = code;
+          }
+          this.parsedData.push(byteArray);
+        }
+        this.parsedData = Array.prototype.concat.apply([], this.parsedData);
+      }
+      QR8bitByte.prototype.getLength = function () { return this.parsedData.length; };
+      QR8bitByte.prototype.write = function (buffer) {
+        for (let i = 0, l = this.parsedData.length; i < l; i++) {
+          buffer.put(this.parsedData[i], 8);
+        }
+      };
+
+      const QRMath = {
+        glog: function (n) { if (n < 1) throw new Error("glog(" + n + ")"); return QRMath.LOG_TABLE[n]; },
+        gexp: function (n) { while (n < 0) n += 255; while (n >= 256) n -= 255; return QRMath.EXP_TABLE[n]; },
+        EXP_TABLE: new Array(256),
+        LOG_TABLE: new Array(256)
+      };
+      for (let i = 0; i < 8; i++) QRMath.EXP_TABLE[i] = 1 << i;
+      for (let i = 8; i < 256; i++) {
+        QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4] ^ QRMath.EXP_TABLE[i - 5] ^ QRMath.EXP_TABLE[i - 6] ^ QRMath.EXP_TABLE[i - 8];
+      }
+      for (let i = 0; i < 255; i++) QRMath.LOG_TABLE[QRMath.EXP_TABLE[i]] = i;
+
+      function QRPolynomial(num, shift) {
+        let offset = 0;
+        while (offset < num.length && num[offset] === 0) offset++;
+        this.num = new Array(num.length - offset + shift);
+        for (let i = 0; i < num.length - offset; i++) this.num[i] = num[i + offset];
+      }
+      QRPolynomial.prototype.get = function (index) { return this.num[index]; };
+      QRPolynomial.prototype.getLength = function () { return this.num.length; };
+      QRPolynomial.prototype.multiply = function (e) {
+        const num = new Array(this.getLength() + e.getLength() - 1);
+        for (let i = 0; i < this.getLength(); i++) {
+          for (let j = 0; j < e.getLength(); j++) {
+            num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i)) + QRMath.glog(e.get(j)));
+          }
+        }
+        return new QRPolynomial(num, 0);
+      };
+      QRPolynomial.prototype.mod = function (e) {
+        if (this.getLength() - e.getLength() < 0) return this;
+        const ratio = QRMath.glog(this.get(0)) - QRMath.glog(e.get(0));
+        const num = new Array(this.getLength());
+        for (let i = 0; i < this.getLength(); i++) num[i] = this.get(i);
+        for (let i = 0; i < e.getLength(); i++) num[i] ^= QRMath.gexp(QRMath.glog(e.get(i)) + ratio);
+        return new QRPolynomial(num, 0).mod(e);
+      };
+
+      const RS_BLOCK_TABLE = [
+        [1, 26, 19], [1, 44, 34], [1, 70, 55], [1, 100, 80], [1, 134, 108],
+        [2, 86, 68], [2, 98, 78], [2, 121, 97], [2, 146, 116], [2, 86, 68, 2, 87, 69]
+      ];
+      const PATTERN_POSITION_TABLE = [
+        [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
+        [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]
+      ];
+
+      function QRBitBuffer() { this.buffer = []; this.length = 0; }
+      QRBitBuffer.prototype.get = function (index) {
+        const bufIndex = Math.floor(index / 8);
+        return ((this.buffer[bufIndex] >>> (7 - index % 8)) & 1) === 1;
+      };
+      QRBitBuffer.prototype.put = function (num, length) {
+        for (let i = 0; i < length; i++) this.putBit(((num >>> (length - i - 1)) & 1) === 1);
+      };
+      QRBitBuffer.prototype.putBit = function (bit) {
+        const bufIndex = Math.floor(this.length / 8);
+        if (this.buffer.length <= bufIndex) this.buffer.push(0);
+        if (bit) this.buffer[bufIndex] |= (0x80 >>> (this.length % 8));
+        this.length++;
+      };
+
+      function getBCHDigit(data) {
+        let digit = 0;
+        while (data !== 0) { digit++; data >>>= 1; }
+        return digit;
+      }
+      function getBCHTypeInfo(data) {
+        let d = data << 10;
+        while (getBCHDigit(d) - getBCHDigit(0x537) >= 0) {
+          d ^= (0x537 << (getBCHDigit(d) - getBCHDigit(0x537)));
+        }
+        return ((data << 10) | d) ^ 0x5412;
+      }
+      function getBCHTypeNumber(data) {
+        let d = data << 12;
+        while (getBCHDigit(d) - getBCHDigit(0x1f25) >= 0) {
+          d ^= (0x1f25 << (getBCHDigit(d) - getBCHDigit(0x1f25)));
+        }
+        return (data << 12) | d;
+      }
+
+      function createQRDataURL(text, size) {
+        const dataObj = new QR8bitByte(text);
+        const byteLen = dataObj.getLength();
+        let typeNumber = 4;
+        for (let v = 1; v <= 10; v++) {
+          const entry = RS_BLOCK_TABLE[v - 1];
+          let cap = 0;
+          for (let i = 0; i < entry.length; i += 3) cap += entry[i] * entry[i + 2];
+          if (cap >= byteLen + 3) { typeNumber = v; break; }
+        }
+
+        const moduleCount = typeNumber * 4 + 17;
+        const modules = new Array(moduleCount);
+        for (let r = 0; r < moduleCount; r++) modules[r] = new Array(moduleCount).fill(null);
+
+        function setupPositionProbePattern(row, col) {
+          for (let r = -1; r <= 7; r++) {
+            if (row + r <= -1 || moduleCount <= row + r) continue;
+            for (let c = -1; c <= 7; c++) {
+              if (col + c <= -1 || moduleCount <= col + c) continue;
+              if ((0 <= r && r <= 6 && (c === 0 || c === 6)) ||
+                  (0 <= c && c <= 6 && (r === 0 || r === 6)) ||
+                  (2 <= r && r <= 4 && 2 <= c && c <= 4)) {
+                modules[row + r][col + c] = true;
+              } else {
+                modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+
+        setupPositionProbePattern(0, 0);
+        setupPositionProbePattern(moduleCount - 7, 0);
+        setupPositionProbePattern(0, moduleCount - 7);
+
+        const pos = PATTERN_POSITION_TABLE[typeNumber - 1];
+        for (let i = 0; i < pos.length; i++) {
+          for (let j = 0; j < pos.length; j++) {
+            const row = pos[i], col = pos[j];
+            if (modules[row][col] !== null) continue;
+            for (let r = -2; r <= 2; r++) {
+              for (let c = -2; c <= 2; c++) {
+                modules[row + r][col + c] = (r === -2 || r === 2 || c === -2 || c === 2 || (r === 0 && c === 0));
+              }
+            }
+          }
+        }
+
+        for (let i = 8; i < moduleCount - 8; i++) {
+          if (modules[i][6] === null) modules[i][6] = (i % 2 === 0);
+          if (modules[6][i] === null) modules[6][i] = (i % 2 === 0);
+        }
+
+        const bits = getBCHTypeInfo((1 << 3) | 0);
+        for (let i = 0; i < 15; i++) {
+          const mod = ((bits >> i) & 1) === 1;
+          if (i < 6) modules[i][8] = mod;
+          else if (i < 8) modules[i + 1][8] = mod;
+          else modules[moduleCount - 15 + i][8] = mod;
+
+          if (i < 8) modules[8][moduleCount - i - 1] = mod;
+          else if (i < 9) modules[8][15 - i - 1 + 1] = mod;
+          else modules[8][15 - i - 1] = mod;
+        }
+        modules[moduleCount - 8][8] = true;
+
+        if (typeNumber >= 7) {
+          const tbits = getBCHTypeNumber(typeNumber);
+          for (let i = 0; i < 18; i++) {
+            const mod = ((tbits >> i) & 1) === 1;
+            modules[Math.floor(i / 3)][i % 3 + moduleCount - 8 - 3] = mod;
+            modules[i % 3 + moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+          }
+        }
+
+        const rsEntry = RS_BLOCK_TABLE[typeNumber - 1];
+        const rsBlocks = [];
+        for (let i = 0; i < rsEntry.length; i += 3) {
+          for (let c = 0; c < rsEntry[i]; c++) {
+            rsBlocks.push({ totalCount: rsEntry[i + 1], dataCount: rsEntry[i + 2] });
+          }
+        }
+
+        const buffer = new QRBitBuffer();
+        buffer.put(4, 4);
+        buffer.put(dataObj.getLength(), typeNumber < 10 ? 8 : 16);
+        dataObj.write(buffer);
+
+        let totalDataCount = 0;
+        for (let i = 0; i < rsBlocks.length; i++) totalDataCount += rsBlocks[i].dataCount;
+        if (buffer.length + 4 <= totalDataCount * 8) buffer.put(0, 4);
+        while (buffer.length % 8 !== 0) buffer.putBit(false);
+        while (true) {
+          if (buffer.length >= totalDataCount * 8) break;
+          buffer.put(0xEC, 8);
+          if (buffer.length >= totalDataCount * 8) break;
+          buffer.put(0x11, 8);
+        }
+
+        let offset = 0;
+        let maxDcCount = 0, maxEcCount = 0;
+        const dcdata = new Array(rsBlocks.length);
+        const ecdata = new Array(rsBlocks.length);
+
+        for (let r = 0; r < rsBlocks.length; r++) {
+          const dcCount = rsBlocks[r].dataCount;
+          const ecCount = rsBlocks[r].totalCount - dcCount;
+          maxDcCount = Math.max(maxDcCount, dcCount);
+          maxEcCount = Math.max(maxEcCount, ecCount);
+          dcdata[r] = new Array(dcCount);
+          for (let i = 0; i < dcdata[r].length; i++) dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+          offset += dcCount;
+
+          let rsPoly = new QRPolynomial([1], 0);
+          for (let i = 0; i < ecCount; i++) rsPoly = rsPoly.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0));
+          const rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+          const modPoly = rawPoly.mod(rsPoly);
+          ecdata[r] = new Array(rsPoly.getLength() - 1);
+          for (let i = 0; i < ecdata[r].length; i++) {
+            const modIndex = i + modPoly.getLength() - ecdata[r].length;
+            ecdata[r][i] = (modIndex >= 0) ? modPoly.get(modIndex) : 0;
+          }
+        }
+
+        const dataBytes = [];
+        for (let i = 0; i < maxDcCount; i++) {
+          for (let r = 0; r < rsBlocks.length; r++) {
+            if (i < dcdata[r].length) dataBytes.push(dcdata[r][i]);
+          }
+        }
+        for (let i = 0; i < maxEcCount; i++) {
+          for (let r = 0; r < rsBlocks.length; r++) {
+            if (i < ecdata[r].length) dataBytes.push(ecdata[r][i]);
+          }
+        }
+
+        let inc = -1, row = moduleCount - 1, bitIndex = 7, byteIndex = 0;
+        for (let col = moduleCount - 1; col > 0; col -= 2) {
+          if (col === 6) col--;
+          while (true) {
+            for (let c = 0; c < 2; c++) {
+              if (modules[row][col - c] === null) {
+                let dark = false;
+                if (byteIndex < dataBytes.length) dark = (((dataBytes[byteIndex] >>> bitIndex) & 1) === 1);
+                if ((row + (col - c)) % 2 === 0) dark = !dark;
+                modules[row][col - c] = dark;
+                bitIndex--;
+                if (bitIndex === -1) { byteIndex++; bitIndex = 7; }
+              }
+            }
+            row += inc;
+            if (row < 0 || moduleCount <= row) { row -= inc; inc = -inc; break; }
+          }
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, size, size);
+        const tileW = size / moduleCount;
+        const tileH = size / moduleCount;
+        ctx.fillStyle = '#111111';
+        for (let r = 0; r < moduleCount; r++) {
+          for (let c = 0; c < moduleCount; c++) {
+            if (modules[r][c]) {
+              ctx.fillRect(Math.round(c * tileW), Math.round(r * tileH), Math.ceil(tileW), Math.ceil(tileH));
+            }
+          }
+        }
+        return canvas.toDataURL('image/png');
+      }
+
+      return { toDataURL: createQRDataURL };
+    })();
+
+    /* =========================================================
+       二、自适应等比缩放（确保手机端整张卡片完整呈现）
+       ========================================================= */
+    function updateResponsiveScale() {
+      const stage = document.getElementById('previewStage');
+      const scaleBox = document.getElementById('scaleBox');
+      const availableWidth = stage.clientWidth;
+      const baseWidth = 700;
+      const baseHeight = 500;
+
+      if (availableWidth < baseWidth) {
+        const scale = availableWidth / baseWidth;
+        scaleBox.style.transform = `scale(${scale})`;
+        stage.style.height = `${Math.round(baseHeight * scale)}px`;
+      } else {
+        scaleBox.style.transform = 'scale(1)';
+        stage.style.height = `${baseHeight}px`;
+      }
+    }
+
+    window.addEventListener('resize', updateResponsiveScale);
+
+    /* =========================================================
+       三、默认头像与本地图片压缩读取（解决手机端大图上传不显示问题）
+       ========================================================= */
+    function getDefaultAvatarDataUrl() {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="240" height="310" viewBox="0 0 240 310">
+          <defs>
+            <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#dfe3ea"/>
+              <stop offset="100%" stop-color="#c9cfd9"/>
+            </linearGradient>
+          </defs>
+          <rect width="240" height="310" fill="url(#wall)"/>
+          <path d="M22 310 C28 232, 74 205, 120 205 C166 205, 212 232, 218 310 Z" fill="#181a1f"/>
+          <path d="M84 206 L120 242 L156 206" fill="none" stroke="#2c303a" stroke-width="5"/>
+          <rect x="102" y="172" width="36" height="38" rx="10" fill="#e5b39b"/>
+          <ellipse cx="120" cy="126" rx="46" ry="56" fill="#ecc0a8"/>
+          <path d="M74 116 C73 66, 167 66, 166 116 C162 94, 146 84, 120 84 C94 84, 78 94, 74 116 Z" fill="#1c1d21"/>
+          <path d="M88 114 Q98 110 107 114" stroke="#2b2420" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M133 114 Q142 110 152 114" stroke="#2b2420" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <circle cx="98" cy="123" r="3.4" fill="#1e1c1a"/>
+          <circle cx="142" cy="123" r="3.4" fill="#1e1c1a"/>
+          <path d="M120 122 L117 140 L124 142" stroke="#c7957c" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <path d="M108 156 Q120 160 132 156" stroke="#b97b68" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        </svg>
+      `;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function compressAndLoadPhoto(file, callback) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const maxSide = 600;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w > h) {
+              h = Math.round((h * maxSide) / w);
+              w = maxSide;
+            } else {
+              w = Math.round((w * maxSide) / h);
+              h = maxSide;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', 0.92));
+        };
+        img.onerror = function () {
+          // 兜底直接使用原始 DataURL
+          callback(e.target.result);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    /* =========================================================
+       四、业务逻辑（随机编号、日期+1年、印章、二维码、导出）
+       ========================================================= */
+    function generateRandom12Digits() {
+      let result = String(Math.floor(Math.random() * 9) + 1);
+      for (let i = 0; i < 11; i++) {
+        result += Math.floor(Math.random() * 10);
+      }
+      return result;
+    }
+
+    function formatDate(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function addOneYear(dateStr) {
+      if (!dateStr) return '';
+      const parts = dateStr.split('-');
+      const year = parseInt(parts[0], 10) + 1;
+      const month = parseInt(parts[1], 10);
+      const day = parseInt(parts[2], 10);
+      const targetDate = new Date(year, month - 1, day);
+      if (targetDate.getMonth() !== month - 1) {
+        return `${year}-02-28`;
+      }
+      return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+
+    function applyAvatarTransform() {
+      const scale = parseFloat(document.getElementById('rangeScale').value);
+      const x = parseInt(document.getElementById('rangeX').value, 10);
+      const y = parseInt(document.getElementById('rangeY').value, 10);
+
+      document.getElementById('scaleVal').textContent = `${scale.toFixed(2)}x`;
+      document.getElementById('posXVal').textContent = `${x}px`;
+      document.getElementById('posYVal').textContent = `${y}px`;
+
+      const img = document.getElementById('viewPhoto');
+      img.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    }
+
+    function resetAvatarTransform() {
+      document.getElementById('rangeScale').value = 1;
+      document.getElementById('rangeX').value = 0;
+      document.getElementById('rangeY').value = 0;
+      applyAvatarTransform();
+    }
+
+    function renderStamp(text) {
+      const container = document.getElementById('stampContainer');
+      const chars = text.trim().split('');
+      const total = chars.length;
+      const startAngle = -115;
+      const endAngle = 115;
+      const step = total > 1 ? (endAngle - startAngle) / (total - 1) : 0;
+
+      let textSvg = '';
+      chars.forEach((ch, idx) => {
+        const angle = total === 1 ? 0 : startAngle + idx * step;
+        textSvg += `
+          <g transform="rotate(${angle} 100 100)">
+            <text x="100" y="34" fill="#c82323" font-size="18.5" font-weight="bold"
+                  font-family="'SimSun', 'Songti SC', serif" text-anchor="middle">${ch}</text>
+          </g>
+        `;
+      });
+
+      container.innerHTML = `
+        <svg viewBox="0 0 200 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="100" r="88" fill="none" stroke="#c82323" stroke-width="4.2"/>
+          <polygon points="100,66 108.5,91.5 135,91.5 113.5,107 121.5,132.5 100,117 78.5,132.5 86.5,107 65,91.5 91.5,91.5"
+                   fill="#c82323"/>
+          ${textSvg}
+        </svg>
+      `;
+    }
+
+    function updateQRCode() {
+      const name = document.getElementById('inputName').value.trim();
+      const gender = document.getElementById('inputGender').value;
+      const code = document.getElementById('inputCode').value.trim();
+      const expiry = document.getElementById('viewExpiry').textContent;
+      const org = document.getElementById('inputOrg').value.trim();
+
+      const qrPayload = `编号:${code}|姓名:${name}|性别:${gender}|有效期:${expiry}|单位:${org}`;
+      const qrDataUrl = MiniQR.toDataURL(qrPayload, 200);
+      document.getElementById('qrImage').src = qrDataUrl;
+    }
+
+    function syncCardView() {
+      const name = document.getElementById('inputName').value || ' ';
+      const gender = document.getElementById('inputGender').value;
+      const category = document.getElementById('inputCategory').value || '食品';
+      const code = document.getElementById('inputCode').value || '';
+      const issueDate = document.getElementById('inputIssueDate').value;
+      const org = document.getElementById('inputOrg').value || '';
+      const stampText = document.getElementById('inputStampText').value || '白沟新城航天医院';
+
+      const expiryDate = addOneYear(issueDate);
+
+      document.getElementById('viewName').textContent = name;
+      document.getElementById('viewGender').textContent = gender;
+      document.getElementById('viewCategory').textContent = category;
+      document.getElementById('viewCode').textContent = code;
+      document.getElementById('viewExpiry').textContent = expiryDate;
+      document.getElementById('viewOrg').textContent = org;
+
+      renderStamp(stampText);
+      updateQRCode();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateResponsiveScale();
+
+      document.getElementById('viewPhoto').src = getDefaultAvatarDataUrl();
+      document.getElementById('inputCode').value = generateRandom12Digits();
+      document.getElementById('inputIssueDate').value = formatDate(new Date());
+
+      syncCardView();
+      applyAvatarTransform();
+
+      ['inputName', 'inputGender', 'inputCategory', 'inputCode', 'inputIssueDate', 'inputOrg', 'inputStampText']
+        .forEach(id => {
+          document.getElementById(id).addEventListener('input', syncCardView);
+          document.getElementById(id).addEventListener('change', syncCardView);
+        });
+
+      ['rangeScale', 'rangeX', 'rangeY'].forEach(id => {
+        document.getElementById(id).addEventListener('input', applyAvatarTransform);
+      });
+
+      document.getElementById('btnRandomCode').addEventListener('click', () => {
+        document.getElementById('inputCode').value = generateRandom12Digits();
+        syncCardView();
+      });
+
+      // 照片选择与压缩替换
+      document.getElementById('inputPhoto').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        document.getElementById('uploadText').textContent = '正在加载照片...';
+        compressAndLoadPhoto(file, (dataUrl) => {
+          const photoEl = document.getElementById('viewPhoto');
+          photoEl.src = dataUrl;
+          resetAvatarTransform();
+          document.getElementById('uploadText').textContent = '已替换（点击可重选）';
+        });
+      });
+
+      document.getElementById('btnResetPhoto').addEventListener('click', () => {
+        document.getElementById('inputPhoto').value = '';
+        document.getElementById('viewPhoto').src = getDefaultAvatarDataUrl();
+        document.getElementById('uploadText').textContent = '点击选择手机相册/图片';
+        resetAvatarTransform();
+      });
+
+      // 导出高清图片（临时恢复 1:1 比例截图，避免缩放裁切）
+      document.getElementById('btnDownload').addEventListener('click', async () => {
+        const scaleBox = document.getElementById('scaleBox');
+        const cardEl = document.getElementById('cardCanvas');
+        const btn = document.getElementById('btnDownload');
+
+        if (typeof html2canvas === 'undefined') {
+          alert('截图组件正在加载，请稍等两秒后再点保存，或直接手机截屏保存。');
+          return;
+        }
+
+        btn.textContent = '正在生成高清图片...';
+        btn.disabled = true;
+
+        const prevTransform = scaleBox.style.transform;
+        scaleBox.style.transform = 'scale(1)';
+
+        try {
+          const canvas = await html2canvas(cardEl, {
+            scale: 3,
+            useCORS: true,
+            backgroundColor: null
+          });
+          const link = document.createElement('a');
+          const fileName = `健康合格证明_${document.getElementById('inputName').value || '卡片'}.png`;
+          link.download = fileName;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+        } catch (err) {
+          alert('图片导出失败，请重试：' + err.message);
+        } finally {
+          scaleBox.style.transform = prevTransform;
+          btn.textContent = '保存高清卡片图片 (PNG)';
+          btn.disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>
